@@ -155,11 +155,14 @@
 
           // Render footer
           document.getElementById('dl-button').onclick = () => {
-            const dataUrl = 'data:,' + JSON.stringify(data, null, 2);
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = dataUrl;
+            a.href = url;
             a.download = 'benchmark_data.json';
             a.click();
+            // Some browsers cancel the download if the URL is revoked in the same tick.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
           };
 
           // Prepare data points for charts
@@ -215,7 +218,8 @@
                   afterTitle: items => {
                     const {index} = items[0];
                     const data = dataset[index];
-                    return '\n' + data.commit.message + '\n\n' + data.commit.timestamp + ' committed by @' + data.commit.committer.username + '\n';
+                    const date = data.commit.timestamp ? data.commit.timestamp + ' ' : '';
+                    return '\n' + data.commit.message + '\n\n' + date + 'committed by @' + data.commit.committer.username + '\n';
                   },
                   label: item => {
                     let label = item.value;
